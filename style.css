@@ -20,6 +20,11 @@ button:focus-visible{outline:3px solid #243d72;outline-offset:3px}
 .det-name{color:var(--price);font-size:calc(146*var(--u));margin:calc(70*var(--u)) 0 calc(70*var(--u))}
 .grad{background:linear-gradient(180deg,#cc5241 25%,#dbc84a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero{width:100%;aspect-ratio:1156/1034;border-radius:calc(90*var(--u));display:block;object-fit:cover;background:#000}
+.spin-frame{position:relative;overflow:hidden;clip-path:inset(0 round calc(90*var(--u)));perspective:calc(2400*var(--u));isolation:isolate}
+.spinner{position:absolute;inset:0;transform-style:preserve-3d;animation:twirl 6s linear infinite}
+.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+@keyframes twirl{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 .price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:calc(80*var(--u)) 0}
 .price{color:var(--price);font-size:calc(220*var(--u))}
 .refuel{color:var(--nav);font-weight:700;font-style:italic;font-size:max(13px,calc(48*var(--u)));white-space:nowrap;padding-bottom:.3em}
@@ -106,6 +111,9 @@ button:focus-visible{outline:3px solid #243d72;outline-offset:3px}
 .dlow .dbox{background:#f7f6f2;padding-block:calc(40*var(--d)) calc(30*var(--d))}
 .dlow b{font-size:calc(76*var(--d))}.dlow sub{font-family:"Barlow Condensed";font-weight:500;font-size:max(10px,calc(24*var(--d)));vertical-align:baseline;margin-left:4px}
 .dlow small{font-size:max(11px,calc(26*var(--d)));margin-top:calc(14*var(--d))}
+.lossnote{background:#080a08;color:#fff;border-radius:calc(30*var(--d));padding:calc(18*var(--d)) 10px;margin-bottom:calc(24*var(--d));animation:pop .35s cubic-bezier(.2,1.4,.5,1)}
+.lossnote b{display:block;font-weight:700;font-size:max(13px,calc(34*var(--d)))}
+.lossnote span{display:block;font-weight:700;letter-spacing:.04em;color:#ff8a80;font-size:max(12px,calc(30*var(--d)));margin-top:2px}
 .every{margin:calc(40*var(--d)) 0 calc(36*var(--d))}
 .again{background:#080a08;color:#fff;border-radius:calc(30*var(--d));padding:calc(22*var(--d)) 12px;margin:0 calc(44*var(--d))}
 .again b{display:block;font-weight:700;font-size:calc(46*var(--d));line-height:1.05}

@@ -29,7 +29,7 @@ const D=[
 ].map(r=>({slug:r[0],img:r[1],name:r[2],cents:r[3],mg:r[4],per:r[5],nut:r[6],head:r[7],body:r[8],c:r[9],avoid:r[10]||'CAFFEINE AVOIDED',mgLabel:r[11]||'MG AVOIDED',detected:r[12]||'Product Detected',grad:!!r[13]}));
 const NUT=['Calories','Total Fat','Sodium','Total Carbohydrate','Protein'];
 const KEY='restReserve.v1';
-const blank={credits:0,cents:0,mg:0,purchases:0};
+const blank={credits:0,cents:0,mg:0,purchases:0,rests:null};
 const load=()=>{try{return Object.assign({},blank,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return {...blank}}};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -48,7 +48,7 @@ function detected(){
  show(`<section class="screen pad" style="${vars(d.c)}">
   <div class="det-head"><img src="assets/${d.img}-num.png" alt=""><div class="pill">${d.detected}</div></div>
   <h1 class="anton det-name${d.grad?' grad':''}">${d.name}</h1>
-  <img class="hero" src="assets/${d.img}-product.jpg" alt="${d.name}">
+  <div class="hero spin-frame" role="img" aria-label="${d.name}"><div class="spinner"><img class="face" src="assets/${d.img}-product.jpg" alt=""><img class="face back" src="assets/${d.img}-product.jpg" alt=""></div></div>
   <div class="price-row"><span class="anton price">${money(d.cents)}</span><span class="refuel">Really need to refuel?</span></div>
   <button class="outline" id="go">VIEW CAFFEINE CONTENT</button></section>`);
  $('#go').onclick=facts;
@@ -94,12 +94,16 @@ function lost(){
  document.body.appendChild(v);v.querySelector('.fill-btn').focus();
 }
 function bought(){
- if(!flow.done){const s=load();s.purchases++;save(s);flow.done=true}
- reserve();
+ let loss=null;
+ if(!flow.done){const s=load();
+  loss={credits:Math.min(1,s.credits),cents:Math.min(d.cents,s.cents),mg:Math.min(d.mg,s.mg)};
+  s.credits-=loss.credits;s.cents-=loss.cents;s.mg-=loss.mg;s.purchases++;
+  save(s);flow.done=true}
+ reserve(loss);
 }
 function chooseRest(){
  let s=load();
- if(!flow.done){s.credits++;s.cents+=d.cents;s.mg+=d.mg;save(s);flow.done=true}
+ if(!flow.done){s.rests=(s.rests??s.credits)+1;s.credits++;s.cents+=d.cents;s.mg+=d.mg;save(s);flow.done=true}
  show(`<section class="screen pad" style="${vars(d.c)};padding-inline:calc(35*var(--u))">
   <div class="burst"><h2>REST<br>UNLOCKED!</h2><p>${d.avoid}</p><div class="big anton"><b>${d.mg}</b><i>MG</i></div><p class="plus">+ 1 REST CREDIT</p></div>
   <div class="reserve"><div><h4>REST RESERVE</h4><hr>
@@ -107,12 +111,14 @@ function chooseRest(){
   <button class="fill-btn view" id="go">VIEW REST RESERVE</button></section>`);
  $('#go').onclick=reserve;
 }
-function reserve(){
- const s=load();
+function reserve(loss){
+ const s=load();const rests=s.rests??s.credits;
+ const lost=loss&&(loss.credits||loss.cents||loss.mg);
+ const lossLine=loss?`<div class="lossnote"><b>YOU PURCHASED ${d.name.toUpperCase()}.</b><span>${lost?`-${loss.credits} REST CREDIT · -${money(loss.cents)} · -${loss.mg} MG`:'NO REST CREDITS EARNED'}</span></div>`:'';
  show(`<section class="dash-wrap"><div class="dash">
   <button class="dash-x" id="exit" aria-label="Exit">${IC.x}</button>
   <h1>REST RESERVE</h1><hr>
-  <div class="dbox dtop"><small>TOTAL REST CREDITS</small><b class="anton">${pad(s.credits)}</b><p>YOU CHOSE TO REST ${s.credits} TIME${s.credits===1?'':'S'}.</p></div>
+  ${lossLine}<div class="dbox dtop"><small>TOTAL REST CREDITS</small><b class="anton">${pad(s.credits)}</b><p>YOU CHOSE TO REST ${rests} TIME${rests===1?'':'S'}.</p></div>
   <div class="dlow"><div class="dbox"><b class="anton">${(s.cents/100).toFixed(2)}</b><small>MONEY SAVED</small></div>
    <div class="dbox"><b class="anton">${s.mg.toLocaleString()}</b><sub>MG</sub><small>CAFFEINE AVOIDED</small></div></div>
   <p class="every">EVERY REST COUNTS.</p>
