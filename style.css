@@ -20,9 +20,9 @@ button:focus-visible{outline:3px solid #243d72;outline-offset:3px}
 .det-name{color:var(--price);font-size:calc(146*var(--u));margin:calc(70*var(--u)) 0 calc(70*var(--u))}
 .grad{background:linear-gradient(180deg,#cc5241 25%,#dbc84a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero{width:100%;aspect-ratio:1156/1034;border-radius:calc(90*var(--u));display:block;object-fit:cover;background:#000}
-.spin-frame{position:relative;overflow:hidden;clip-path:inset(0 round calc(90*var(--u)));perspective:calc(2400*var(--u));isolation:isolate}
-.spinner{position:absolute;inset:0;transform-style:preserve-3d;animation:twirl 6s linear infinite}
-.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 52%,#262626 0,#000 58%);perspective:calc(2400*var(--u))}
+.spinner{position:absolute;inset:9% 0;transform-style:preserve-3d;animation:twirl 6s linear infinite}
+.face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{transform:rotateY(180deg)}
 @keyframes twirl{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 .price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:calc(80*var(--u)) 0}
