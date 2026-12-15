@@ -119,9 +119,10 @@ function chooseRest(){
    <div class="trio"><div><b class="anton">${pad(s.credits)}</b><small>REST CREDIT</small></div><div><b class="anton">${s.mg.toLocaleString()}</b><small>${d.mgLabel}</small></div><div><b class="anton">${money(s.cents)}</b><small>MONEY SAVED</small></div></div></div></div>
   <div class="streakpill">${IC.moon}<b>${s.streak} REST${s.streak===1?'':'S'} IN A ROW</b><span>${flow.newBest?'NEW BEST!':'BEST '+s.best}</span></div>
   <button class="fill-btn view" id="go">VIEW REST RESERVE</button></section>`);
- $('#go').onclick=reserve;
+ $('#go').onclick=()=>reserve();
 }
 function reserve(loss){
+ if(!loss||typeof loss.credits!=='number')loss=null;
  const s=load();const rests=s.rests??s.credits;
  const lost=loss&&(loss.credits||loss.cents||loss.mg);
  const lossLine=loss?`<div class="lossnote"><b>YOU PURCHASED ${d.name.toUpperCase()}.</b><span>${lost?`-${loss.credits} REST CREDIT · -${money(loss.cents)} · -${loss.mg} MG`:'NO REST CREDITS EARNED'}</span>${loss.streak?`<span>${loss.streak}-REST STREAK BROKEN</span>`:''}</div>`:'';
