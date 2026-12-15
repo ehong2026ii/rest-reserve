@@ -48,85 +48,16 @@ function detected(){
  show(`<section class="screen pad" style="${vars(d.c)}">
   <div class="det-head"><img src="assets/${d.img}-num.png" alt=""><div class="pill">${d.detected}</div></div>
   <h1 class="anton det-name${d.grad?' grad':''}">${d.name}</h1>
-  <div class="hero stage" role="img" aria-label="${d.name}"><div class="spinner">${['face','face back'].map(c=>`<img class="${c}" src="assets/${d.img}-cutout.png" data-photo="assets/${d.img}-product.jpg" alt="" onerror="cutoutFallback(this)">`).join('')}</div></div>
+  <div class="hero stage" role="img" aria-label="${d.name}"><div class="spinner">${['face'].map(c=>`<img class="${c}" src="assets/${d.img}-cutout.png" data-photo="assets/${d.img}-product.jpg" alt="" onerror="cutoutFallback(this)">`).join('')}</div></div>
   <div class="price-row"><span class="anton price">${money(d.cents)}</span><span class="refuel">Really need to refuel?</span></div>
   <button class="outline" id="go">VIEW CAFFEINE CONTENT</button></section>`);
  $('#go').onclick=facts;
- make3D($('.stage'),[`assets/${d.img}-cutout.png`,`${d.img}-cutout.png`]);
 }
 window.cutoutFallback=function(el){
  const s=el.getAttribute('src');
  if(s.startsWith('assets/')&&s.endsWith('-cutout.png')){el.src=s.slice(7);return}
  el.onerror=null;el.closest('.stage').classList.add('photo');el.src=el.dataset.photo;
 };
-function make3D(host,src){
- if(!host||!window.THREE)return;
- const list=[].concat(src),img=new Image();
- img.onload=()=>{try{build()}catch(e){host.classList.remove('is3d')}};
- img.onerror=()=>{if(list.length)img.src=list.shift()};
- img.src=list.shift();
- function build(){
-  const T=window.THREE,W=img.naturalWidth,H=img.naturalHeight;
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  const cx=cv.getContext('2d');cx.drawImage(img,0,0);
-  const px=cx.getImageData(0,0,W,H).data;
-  // outline of the drink, row by row
-  const ROWS=Math.min(180,H-1),prof=[];
-  for(let i=0;i<=ROWS;i++){
-   const y=Math.round(i/ROWS*(H-1));let L=-1,R=-1;
-   for(let x=0;x<W;x++){if(px[(y*W+x)*4+3]>110){if(L<0)L=x;R=x}}
-   prof.push(L<0?null:{y,c:(L+R+1)/2,r:(R-L+1)/2});
-  }
-  for(let i=0;i<prof.length;i++)if(!prof[i]){const n=prof.slice(i).find(Boolean)||prof.slice(0,i).reverse().find(Boolean);prof[i]={...n,y:Math.round(i/ROWS*(H-1))}}
-  const sm=prof.map((p,i)=>{const a=prof[Math.max(0,i-1)],b=prof[Math.min(prof.length-1,i+1)];return {y:p.y,c:(a.c+p.c+b.c)/3,r:(a.r+p.r*2+b.r)/4}});
-  const S=2/H,SEG=56;
-  const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
-  const mat=new T.MeshPhongMaterial({map:tex,side:T.FrontSide,transparent:true,alphaTest:.02,shininess:38,specular:new T.Color(0x2a2a2a)});
-  function half(t0,t1,back){
-   const pos=[],uv=[],idx=[];
-   sm.forEach(p=>{for(let j=0;j<=SEG;j++){const t=t0+(t1-t0)*j/SEG,s=Math.sin(t);
-    pos.push(p.r*S*s,(H/2-p.y)*S,p.r*S*Math.cos(t));
-    uv.push((p.c+(back?-1:1)*p.r*s)/W,1-p.y/H)}});
-   for(let i=0;i<sm.length-1;i++)for(let j=0;j<SEG;j++){const a=i*(SEG+1)+j,b=a+SEG+1;idx.push(a,b,a+1,b,b+1,a+1)}
-   const g=new T.BufferGeometry();
-   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-   g.setIndex(idx);g.computeVertexNormals();return new T.Mesh(g,mat);
-  }
-  const drink=new T.Group();
-  drink.add(half(-Math.PI/2,Math.PI/2,false),half(Math.PI/2,Math.PI*1.5,true));
-  // top cap in the colour of the rim
-  const top=sm[2],row=cx.getImageData(Math.round(top.c-top.r*.5),top.y,Math.max(1,Math.round(top.r)),1).data;
-  let r=0,g=0,b=0,n=0;for(let i=0;i<row.length;i+=4)if(row[i+3]>110){r+=row[i];g+=row[i+1];b+=row[i+2];n++}
-  /* no top cap: the camera sits level with the drink */
-  const scene=new T.Scene();scene.add(drink);
-  scene.add(new T.AmbientLight(0xffffff,.86));
-  const key=new T.DirectionalLight(0xffffff,.28);key.position.set(-1.6,.8,3);scene.add(key);
-  const w=host.clientWidth,h=host.clientHeight;
-  const cam=new T.PerspectiveCamera(26,w/h,.1,50);
-  const d=(1.1/.9)/Math.tan(13*Math.PI/180);cam.position.set(0,.08,d);cam.lookAt(0,0,0);
-  const ren=new T.WebGLRenderer({antialias:true,alpha:true});
-  ren.outputEncoding=T.sRGBEncoding;ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(w,h,false);
-  tex.anisotropy=ren.capabilities.getMaxAnisotropy();
-  const el=ren.domElement;el.className='drink3d';host.appendChild(el);host.classList.add('is3d');
-  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let spin=0,last=performance.now(),drag=null,vel=0;
-  el.addEventListener('pointerdown',e=>{drag={x:e.clientX};vel=0;el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;spin=Math.max(-1.1,Math.min(1.1,spin+dx*.01))});
-  const up=()=>{drag=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
-  const ro=new ResizeObserver(()=>{const W2=host.clientWidth,H2=host.clientHeight;if(!W2)return;ren.setSize(W2,H2,false);cam.aspect=W2/H2;cam.updateProjectionMatrix()});ro.observe(host);
-  (function tick(t){
-   if(!el.isConnected){ro.disconnect();ren.dispose();tex.dispose();return}
-   const dt=Math.min(.05,(t-last)/1000);last=t;
-   if(!drag)spin*=Math.pow(.04,dt);
-   const sway=still?0:Math.sin(t/1000*Math.PI*2/5.5)*.5;
-   drink.rotation.y=sway+spin;
-   drink.position.y=still?0:Math.sin(t/1000*Math.PI*2/3.4)*.025;
-   host.style.setProperty('--lift',drink.position.y);
-   ren.render(scene,cam);requestAnimationFrame(tick);
-  })(last);
- }
-}
 function facts(){
  show(`<section class="screen facts" style="${vars(d.c)}"><div class="label-box">
   <img src="assets/${d.img}-head.png" alt="Caffeine Facts"><div class="bar"></div>
