@@ -120,6 +120,20 @@ button:focus-visible{outline:3px solid #243d72;outline-offset:3px}
 .lossnote{background:#080a08;color:#fff;border-radius:calc(30*var(--d));padding:calc(18*var(--d)) 10px;margin-bottom:calc(24*var(--d));animation:pop .35s cubic-bezier(.2,1.4,.5,1)}
 .lossnote b{display:block;font-weight:700;font-size:max(13px,calc(34*var(--d)))}
 .lossnote span{display:block;font-weight:700;letter-spacing:.04em;color:#ff8a80;font-size:max(12px,calc(30*var(--d)));margin-top:2px}
+.streak-warn{display:flex;align-items:center;justify-content:center;gap:.4em;color:var(--rText);font-weight:700;font-size:max(12px,calc(40*var(--u)));margin:calc(30*var(--u)) 0 calc(-4*var(--u));text-align:center}
+.streak-warn svg{width:1.1em;height:1.1em;flex:none}
+.lost-streak{text-align:center;color:var(--popText);font-weight:700;letter-spacing:.04em;font-size:max(12px,calc(38*var(--p)));margin-top:calc(30*var(--p))}
+.streakpill{display:flex;align-items:center;gap:calc(18*var(--u));margin-top:calc(18*var(--u));padding:calc(20*var(--u)) calc(34*var(--u));border:calc(5*var(--u)) solid var(--resStroke);border-radius:calc(24*var(--u));color:var(--resStroke);background:var(--resFill)}
+.streakpill svg{width:calc(48*var(--u));height:calc(48*var(--u));flex:none}
+.streakpill b{flex:1;font-weight:800;font-size:max(14px,calc(50*var(--u)))}
+.streakpill span{font-weight:700;font-size:max(12px,calc(38*var(--u)))}
+.dstreak{background:#080a08;color:#fff;margin-top:calc(16*var(--d));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(22*var(--d)) calc(30*var(--d))}
+.dstreak>div{display:flex;align-items:center;gap:8px;justify-self:start}
+.dstreak svg{width:calc(40*var(--d));height:calc(40*var(--d));min-width:16px;min-height:16px}
+.dstreak small{font-weight:700;font-size:max(12px,calc(28*var(--d)))}
+.dstreak b{font-size:calc(80*var(--d))}
+.dstreak>small{justify-self:end}
+.lossnote span+span{color:#fff;opacity:.8}
 .every{margin:calc(40*var(--d)) 0 calc(36*var(--d))}
 .again{background:#080a08;color:#fff;border-radius:calc(30*var(--d));padding:calc(22*var(--d)) 12px;margin:0 calc(44*var(--d))}
 .again b{display:block;font-weight:700;font-size:calc(46*var(--d));line-height:1.05}

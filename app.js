@@ -30,7 +30,7 @@ const D=[
 const NUT=['Calories','Total Fat','Sodium','Total Carbohydrate','Protein'];
 const KEY='restReserve.v1';
 const IMGV=2; // bump when a drink image changes
-const blank={credits:0,cents:0,mg:0,purchases:0,rests:null};
+const blank={credits:0,cents:0,mg:0,purchases:0,rests:null,streak:0,best:0};
 const load=()=>{try{return Object.assign({},blank,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return {...blank}}};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -45,6 +45,7 @@ document.documentElement.style.setProperty('--clip',clip);
 let d=null,flow=null;
 function show(html,bg){app.innerHTML=html;document.body.style.background=bg||'#fff';window.scrollTo(0,0)}
 
+const streakNow=()=>load().streak||0;
 function detected(){
  show(`<section class="screen pad" style="${vars(d.c)}">
   <div class="det-head"><img src="assets/${d.img}-num.png" alt=""><div class="pill">${d.detected}</div></div>
@@ -79,6 +80,7 @@ function purchase(){
    <div>${IC.bolt}<b class="anton">${d.mg} MG</b><small>CAFFEINE</small></div><hr>
    <div>${IC.coins}<b class="anton">+${p}</b><small>POTENTIAL<br>SAVINGS</small></div><hr>
    <div>${IC.moon}<b class="anton">+1</b><small>REST<br>CREDIT</small></div></div>
+  ${streakNow()?`<p class="streak-warn">${IC.moon}<span>YOU'RE ON A ${streakNow()}-REST STREAK. PURCHASING ENDS IT.</span></p>`:''}
   <button class="choice buy" id="buy"><b>PURCHASE</b><span>SPEND ${p}</span></button>
   <button class="choice rest" id="rest"><b>CHOOSE REST</b><span>SAVE ${p}    ·    +1 REST CREDIT</span></button>
   </section>`);
@@ -93,6 +95,7 @@ function lost(){
   <img src="assets/lost-title.svg" alt="You just lost…"><div class="rule"></div>
   <div class="lost"><div style="flex-direction:column"><div>${IC.moonLine}<b class="anton">-1</b></div><small>REST CREDIT</small></div>
   <div style="flex-direction:column"><div>${IC.coins}<b class="anton">-${money(d.cents)}</b></div><small>POTENTIAL SAVINGS</small></div></div>
+  ${streakNow()?`<p class="lost-streak">+ YOUR ${streakNow()}-REST STREAK</p>`:''}
   <div class="rule"></div><button class="fill-btn">TRY AGAIN</button></div>`;
  const close=()=>v.remove();
  v.querySelector('.x').onclick=close;v.querySelector('.fill-btn').onclick=close;
@@ -102,32 +105,34 @@ function lost(){
 function bought(){
  let loss=null;
  if(!flow.done){const s=load();
-  loss={credits:Math.min(1,s.credits),cents:Math.min(d.cents,s.cents),mg:Math.min(d.mg,s.mg)};
-  s.credits-=loss.credits;s.cents-=loss.cents;s.mg-=loss.mg;s.purchases++;
+  loss={credits:Math.min(1,s.credits),cents:Math.min(d.cents,s.cents),mg:Math.min(d.mg,s.mg),streak:s.streak||0};
+  s.credits-=loss.credits;s.cents-=loss.cents;s.mg-=loss.mg;s.purchases++;s.streak=0;
   save(s);flow.done=true}
  reserve(loss);
 }
 function chooseRest(){
  let s=load();
- if(!flow.done){s.rests=(s.rests??s.credits)+1;s.credits++;s.cents+=d.cents;s.mg+=d.mg;save(s);flow.done=true}
+ if(!flow.done){s.rests=(s.rests??s.credits)+1;s.credits++;s.cents+=d.cents;s.mg+=d.mg;s.streak=(s.streak||0)+1;flow.newBest=s.streak>1&&s.streak>(s.best||0);s.best=Math.max(s.best||0,s.streak);save(s);flow.done=true}
  show(`<section class="screen pad" style="${vars(d.c)};padding-inline:calc(35*var(--u))">
   <div class="burst"><h2>REST<br>UNLOCKED!</h2><p>${d.avoid}</p><div class="big anton"><b>${d.mg}</b><i>MG</i></div><p class="plus">+ 1 REST CREDIT</p></div>
   <div class="reserve"><div><h4>REST RESERVE</h4><hr>
    <div class="trio"><div><b class="anton">${pad(s.credits)}</b><small>REST CREDIT</small></div><div><b class="anton">${s.mg.toLocaleString()}</b><small>${d.mgLabel}</small></div><div><b class="anton">${money(s.cents)}</b><small>MONEY SAVED</small></div></div></div></div>
+  <div class="streakpill">${IC.moon}<b>${s.streak} REST${s.streak===1?'':'S'} IN A ROW</b><span>${flow.newBest?'NEW BEST!':'BEST '+s.best}</span></div>
   <button class="fill-btn view" id="go">VIEW REST RESERVE</button></section>`);
  $('#go').onclick=reserve;
 }
 function reserve(loss){
  const s=load();const rests=s.rests??s.credits;
  const lost=loss&&(loss.credits||loss.cents||loss.mg);
- const lossLine=loss?`<div class="lossnote"><b>YOU PURCHASED ${d.name.toUpperCase()}.</b><span>${lost?`-${loss.credits} REST CREDIT · -${money(loss.cents)} · -${loss.mg} MG`:'NO REST CREDITS EARNED'}</span></div>`:'';
+ const lossLine=loss?`<div class="lossnote"><b>YOU PURCHASED ${d.name.toUpperCase()}.</b><span>${lost?`-${loss.credits} REST CREDIT · -${money(loss.cents)} · -${loss.mg} MG`:'NO REST CREDITS EARNED'}</span>${loss.streak?`<span>${loss.streak}-REST STREAK BROKEN</span>`:''}</div>`:'';
  show(`<section class="dash-wrap"><div class="dash">
   <button class="dash-x" id="exit" aria-label="Exit">${IC.x}</button>
   <h1>REST RESERVE</h1><hr>
   ${lossLine}<div class="dbox dtop"><small>TOTAL REST CREDITS</small><b class="anton">${pad(s.credits)}</b><p>YOU CHOSE TO REST ${rests} TIME${rests===1?'':'S'}.</p></div>
   <div class="dlow"><div class="dbox"><b class="anton">${(s.cents/100).toFixed(2)}</b><small>MONEY SAVED</small></div>
    <div class="dbox"><b class="anton">${s.mg.toLocaleString()}</b><sub>MG</sub><small>CAFFEINE AVOIDED</small></div></div>
-  <p class="every">EVERY REST COUNTS.</p>
+  <div class="dbox dstreak"><div>${IC.moon}<small>REST STREAK</small></div><b class="anton">${s.streak||0}</b><small>BEST ${s.best||0}</small></div>
+  <p class="every">${(s.streak||0)>0?`DON'T BREAK THE STREAK.`:'EVERY REST COUNTS.'}</p>
   <div class="again"><b>READY FOR ANOTHER?</b><span>TAP ON ANOTHER DRINK TO CONTINUE</span></div>
   </div></section>`);
  $('#exit').onclick=exitSite;
