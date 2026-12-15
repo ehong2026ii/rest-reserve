@@ -134,6 +134,7 @@ button:focus-visible{outline:3px solid #243d72;outline-offset:3px}
 .dstreak b{font-size:calc(80*var(--d))}
 .dstreak>small{justify-self:end}
 .lossnote span+span{color:#fff;opacity:.8}
+.streakpill.repeat b{font-size:max(12px,calc(38*var(--u)));line-height:1.2}
 .every{margin:calc(40*var(--d)) 0 calc(36*var(--d))}
 .again{display:grid;justify-items:center;gap:calc(6*var(--d));color:#080a08;border:2px dashed #080a08;border-radius:calc(30*var(--d));padding:calc(20*var(--d)) 14px calc(24*var(--d));margin:0 calc(20*var(--d))}
 .again span{display:block;font-weight:700;font-size:max(12px,calc(30*var(--d)));line-height:1.2;max-width:24em}
