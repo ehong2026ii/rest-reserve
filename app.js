@@ -51,7 +51,7 @@ function detected(){
   <div class="det-head"><img src="assets/${d.img}-num.png" alt=""><div class="pill">${d.detected}</div></div>
   <h1 class="anton det-name${d.grad?' grad':''}">${d.name}</h1>
   <div class="hero stage" role="img" aria-label="${d.name}"><div class="spinner">${['face'].map(c=>`<img class="${c}" src="assets/${d.img}-cutout.png?v=${IMGV}" data-photo="assets/${d.img}-product.jpg" alt="" onerror="cutoutFallback(this)">`).join('')}</div></div>
-  <div class="price-row"><span class="anton price">${money(d.cents)}</span><span class="refuel">Really need to refuel?</span></div>
+  <div class="price-row"><span class="anton price">${money(d.cents)}</span></div>
   <button class="outline" id="go">VIEW CAFFEINE CONTENT</button></section>`);
  $('#go').onclick=facts;
 }
