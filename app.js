@@ -48,17 +48,23 @@ function detected(){
  show(`<section class="screen pad" style="${vars(d.c)}">
   <div class="det-head"><img src="assets/${d.img}-num.png" alt=""><div class="pill">${d.detected}</div></div>
   <h1 class="anton det-name${d.grad?' grad':''}">${d.name}</h1>
-  <div class="hero stage" role="img" aria-label="${d.name}"><div class="spinner"><img class="face" src="assets/${d.img}-cutout.png" alt=""><img class="face back" src="assets/${d.img}-cutout.png" alt=""></div></div>
+  <div class="hero stage" role="img" aria-label="${d.name}"><div class="spinner">${['face','face back'].map(c=>`<img class="${c}" src="assets/${d.img}-cutout.png" data-photo="assets/${d.img}-product.jpg" alt="" onerror="cutoutFallback(this)">`).join('')}</div></div>
   <div class="price-row"><span class="anton price">${money(d.cents)}</span><span class="refuel">Really need to refuel?</span></div>
   <button class="outline" id="go">VIEW CAFFEINE CONTENT</button></section>`);
  $('#go').onclick=facts;
- make3D($('.stage'),`assets/${d.img}-cutout.png`);
+ make3D($('.stage'),[`assets/${d.img}-cutout.png`,`${d.img}-cutout.png`]);
 }
+window.cutoutFallback=function(el){
+ const s=el.getAttribute('src');
+ if(s.startsWith('assets/')&&s.endsWith('-cutout.png')){el.src=s.slice(7);return}
+ el.onerror=null;el.closest('.stage').classList.add('photo');el.src=el.dataset.photo;
+};
 function make3D(host,src){
  if(!host||!window.THREE)return;
- const img=new Image();
+ const list=[].concat(src),img=new Image();
  img.onload=()=>{try{build()}catch(e){host.classList.remove('is3d')}};
- img.src=src;
+ img.onerror=()=>{if(list.length)img.src=list.shift()};
+ img.src=list.shift();
  function build(){
   const T=window.THREE,W=img.naturalWidth,H=img.naturalHeight;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
