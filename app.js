@@ -52,6 +52,72 @@ function detected(){
   <div class="price-row"><span class="anton price">${money(d.cents)}</span><span class="refuel">Really need to refuel?</span></div>
   <button class="outline" id="go">VIEW CAFFEINE CONTENT</button></section>`);
  $('#go').onclick=facts;
+ make3D($('.stage'),`assets/${d.img}-cutout.png`);
+}
+function make3D(host,src){
+ if(!host||!window.THREE)return;
+ const img=new Image();
+ img.onload=()=>{try{build()}catch(e){host.classList.remove('is3d')}};
+ img.src=src;
+ function build(){
+  const T=window.THREE,W=img.naturalWidth,H=img.naturalHeight;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const cx=cv.getContext('2d');cx.drawImage(img,0,0);
+  const px=cx.getImageData(0,0,W,H).data;
+  // outline of the drink, row by row
+  const ROWS=Math.min(180,H-1),prof=[];
+  for(let i=0;i<=ROWS;i++){
+   const y=Math.round(i/ROWS*(H-1));let L=-1,R=-1;
+   for(let x=0;x<W;x++){if(px[(y*W+x)*4+3]>110){if(L<0)L=x;R=x}}
+   prof.push(L<0?null:{y,c:(L+R+1)/2,r:(R-L+1)/2});
+  }
+  for(let i=0;i<prof.length;i++)if(!prof[i]){const n=prof.slice(i).find(Boolean)||prof.slice(0,i).reverse().find(Boolean);prof[i]={...n,y:Math.round(i/ROWS*(H-1))}}
+  const sm=prof.map((p,i)=>{const a=prof[Math.max(0,i-1)],b=prof[Math.min(prof.length-1,i+1)];return {y:p.y,c:(a.c+p.c+b.c)/3,r:(a.r+p.r*2+b.r)/4}});
+  const S=2/H,SEG=56;
+  const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
+  const mat=new T.MeshLambertMaterial({map:tex,side:T.DoubleSide,alphaTest:.4});
+  function half(t0,t1,back){
+   const pos=[],uv=[],idx=[];
+   sm.forEach(p=>{for(let j=0;j<=SEG;j++){const t=t0+(t1-t0)*j/SEG,s=Math.sin(t);
+    pos.push(p.r*S*s,(H/2-p.y)*S,p.r*S*Math.cos(t));
+    uv.push((p.c+(back?-1:1)*p.r*s)/W,1-p.y/H)}});
+   for(let i=0;i<sm.length-1;i++)for(let j=0;j<SEG;j++){const a=i*(SEG+1)+j,b=a+SEG+1;idx.push(a,b,a+1,b,b+1,a+1)}
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   g.setIndex(idx);g.computeVertexNormals();return new T.Mesh(g,mat);
+  }
+  const drink=new T.Group();
+  drink.add(half(-Math.PI/2,Math.PI/2,false),half(Math.PI/2,Math.PI*1.5,true));
+  // top cap in the colour of the rim
+  const top=sm[2],row=cx.getImageData(Math.round(top.c-top.r*.5),top.y,Math.max(1,Math.round(top.r)),1).data;
+  let r=0,g=0,b=0,n=0;for(let i=0;i<row.length;i+=4)if(row[i+3]>110){r+=row[i];g+=row[i+1];b+=row[i+2];n++}
+  if(n){const cap=new T.Mesh(new T.CircleGeometry(sm[0].r*S,SEG),new T.MeshLambertMaterial({color:new T.Color(`rgb(${r/n|0},${g/n|0},${b/n|0})`).convertSRGBToLinear()}));
+   cap.rotation.x=-Math.PI/2;cap.position.y=(H/2-sm[0].y)*S-0.002;drink.add(cap)}
+  const scene=new T.Scene();scene.add(drink);
+  scene.add(new T.AmbientLight(0xffffff,.78));
+  const key=new T.DirectionalLight(0xffffff,.55);key.position.set(-2.2,1.6,3);scene.add(key);
+  const rim=new T.DirectionalLight(0xffffff,.35);rim.position.set(3,.5,-2);scene.add(rim);
+  const w=host.clientWidth,h=host.clientHeight;
+  const cam=new T.PerspectiveCamera(26,w/h,.1,50);
+  const d=(1.1/.9)/Math.tan(13*Math.PI/180);cam.position.set(0,.42,d);cam.lookAt(0,-.02,0);
+  const ren=new T.WebGLRenderer({antialias:true,alpha:true});
+  ren.outputEncoding=T.sRGBEncoding;ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(w,h,false);
+  tex.anisotropy=ren.capabilities.getMaxAnisotropy();
+  const el=ren.domElement;el.className='drink3d';host.appendChild(el);host.classList.add('is3d');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let spin=0,last=performance.now(),drag=null,vel=0;
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX};vel=0;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;spin+=dx*.012;vel=dx*.012});
+  const up=()=>{drag=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  const ro=new ResizeObserver(()=>{const W2=host.clientWidth,H2=host.clientHeight;if(!W2)return;ren.setSize(W2,H2,false);cam.aspect=W2/H2;cam.updateProjectionMatrix()});ro.observe(host);
+  (function tick(t){
+   if(!el.isConnected){ro.disconnect();ren.dispose();tex.dispose();return}
+   const dt=Math.min(.05,(t-last)/1000);last=t;
+   if(!drag){if(Math.abs(vel)>.0005){spin+=vel;vel*=.94}else if(!still)spin+=dt*(Math.PI*2/6)}
+   drink.rotation.y=spin;ren.render(scene,cam);requestAnimationFrame(tick);
+  })(last);
+ }
 }
 function facts(){
  show(`<section class="screen facts" style="${vars(d.c)}"><div class="label-box">

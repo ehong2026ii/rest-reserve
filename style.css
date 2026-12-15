@@ -25,6 +25,8 @@ button:focus-visible{outline:3px solid #243d72;outline-offset:3px}
 .face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{transform:rotateY(180deg)}
 @keyframes twirl{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.drink3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.stage.is3d .spinner{display:none}
 .price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:calc(80*var(--u)) 0}
 .price{color:var(--price);font-size:calc(220*var(--u))}
 .refuel{color:var(--nav);font-weight:700;font-style:italic;font-size:max(13px,calc(48*var(--u)));white-space:nowrap;padding-bottom:.3em}
