@@ -29,6 +29,7 @@ const D=[
 ].map(r=>({slug:r[0],img:r[1],name:r[2],cents:r[3],mg:r[4],per:r[5],nut:r[6],head:r[7],body:r[8],c:r[9],avoid:r[10]||'CAFFEINE AVOIDED',mgLabel:r[11]||'MG AVOIDED',detected:r[12]||'Product Detected',grad:!!r[13]}));
 const NUT=['Calories','Total Fat','Sodium','Total Carbohydrate','Protein'];
 const KEY='restReserve.v1';
+const IMGV=2; // bump when a drink image changes
 const blank={credits:0,cents:0,mg:0,purchases:0,rests:null};
 const load=()=>{try{return Object.assign({},blank,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return {...blank}}};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -48,14 +49,14 @@ function detected(){
  show(`<section class="screen pad" style="${vars(d.c)}">
   <div class="det-head"><img src="assets/${d.img}-num.png" alt=""><div class="pill">${d.detected}</div></div>
   <h1 class="anton det-name${d.grad?' grad':''}">${d.name}</h1>
-  <div class="hero stage" role="img" aria-label="${d.name}"><div class="spinner">${['face'].map(c=>`<img class="${c}" src="assets/${d.img}-cutout.png" data-photo="assets/${d.img}-product.jpg" alt="" onerror="cutoutFallback(this)">`).join('')}</div></div>
+  <div class="hero stage" role="img" aria-label="${d.name}"><div class="spinner">${['face'].map(c=>`<img class="${c}" src="assets/${d.img}-cutout.png?v=${IMGV}" data-photo="assets/${d.img}-product.jpg" alt="" onerror="cutoutFallback(this)">`).join('')}</div></div>
   <div class="price-row"><span class="anton price">${money(d.cents)}</span><span class="refuel">Really need to refuel?</span></div>
   <button class="outline" id="go">VIEW CAFFEINE CONTENT</button></section>`);
  $('#go').onclick=facts;
 }
 window.cutoutFallback=function(el){
  const s=el.getAttribute('src');
- if(s.startsWith('assets/')&&s.endsWith('-cutout.png')){el.src=s.slice(7);return}
+ if(s.startsWith('assets/')&&s.includes('-cutout.png')){el.src=s.slice(7);return}
  el.onerror=null;el.closest('.stage').classList.add('photo');el.src=el.dataset.photo;
 };
 function facts(){
