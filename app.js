@@ -134,9 +134,13 @@ function reserve(loss){
    <div class="dbox"><b class="anton">${s.mg.toLocaleString()}</b><sub>MG</sub><small>CAFFEINE AVOIDED</small></div></div>
   <div class="dbox dstreak"><div>${IC.moon}<small>REST STREAK</small></div><b class="anton">${s.streak||0}</b><small>BEST ${s.best||0}</small></div>
   <p class="every">${(s.streak||0)>0?`DON'T BREAK THE STREAK.`:'EVERY REST COUNTS.'}</p>
-  <div class="again"><b>READY FOR ANOTHER?</b><span>TAP ON ANOTHER DRINK TO CONTINUE</span></div>
+  <div class="again" id="again"><svg class="tapanim" viewBox="0 0 170 84" aria-hidden="true"><g stroke="#080a08" stroke-width="3"><path d="M32 18v50a12 4 0 0 0 24 0V18" fill="#f7f6f2"/><ellipse cx="44" cy="18" rx="12" ry="4" fill="#c9c7c1"/><path d="M32 32a12 4 0 0 0 24 0M32 54a12 4 0 0 0 24 0" fill="none"/></g><g class="waves" fill="none" stroke="#080a08" stroke-width="3" stroke-linecap="round"><path d="M64 34q6 8 0 16"/><path d="M72 28q10 14 0 28"/></g><g class="phone"><rect x="104" y="8" width="38" height="68" rx="8" fill="#080a08"/><rect x="109" y="15" width="28" height="50" rx="3" fill="#d9d9d9"/><circle cx="123" cy="70" r="2" fill="#d9d9d9"/></g></svg><b>READY FOR ANOTHER?</b><span>HOLD YOUR PHONE TO ANOTHER DRINK ON THE MACHINE</span></div>
   </div></section>`);
  $('#exit').onclick=exitSite;
+ const ag=$('#again');
+ ag.onclick=()=>{const sp=ag.querySelector('span');ag.classList.remove('nudge');void ag.offsetWidth;ag.classList.add('nudge');
+  sp.textContent='NOT ON THE SCREEN. HOLD YOUR PHONE TO A DRINK ON THE MACHINE.';
+  clearTimeout(ag.t);ag.t=setTimeout(()=>{ag.classList.remove('nudge');sp.textContent='HOLD YOUR PHONE TO ANOTHER DRINK ON THE MACHINE'},2800)};
 }
 function exitSite(){
  try{window.close()}catch(e){}
@@ -144,7 +148,7 @@ function exitSite(){
   show(`<section class="dash-wrap"><div class="dash bye">
    <h1>SEE YOU NEXT TIME.</h1><hr>
    <p class="every">YOUR REST RESERVE IS SAVED ON THIS PHONE.</p>
-   <div class="again"><b>YOU CAN CLOSE THIS TAB NOW</b><span>TAP ANOTHER DRINK ANYTIME TO CONTINUE</span></div>
+   <div class="again"><b>YOU CAN CLOSE THIS TAB NOW</b><span>HOLD YOUR PHONE TO ANY DRINK ON THE MACHINE TO CONTINUE</span></div>
    </div></section>`)},200);
 }
 function route(){

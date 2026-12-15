@@ -135,9 +135,16 @@ button:focus-visible{outline:3px solid #243d72;outline-offset:3px}
 .dstreak>small{justify-self:end}
 .lossnote span+span{color:#fff;opacity:.8}
 .every{margin:calc(40*var(--d)) 0 calc(36*var(--d))}
-.again{background:#080a08;color:#fff;border-radius:calc(30*var(--d));padding:calc(22*var(--d)) 12px;margin:0 calc(44*var(--d))}
-.again b{display:block;font-weight:700;font-size:calc(46*var(--d));line-height:1.05}
-.again span{display:block;font-weight:700;font-size:max(11px,calc(30*var(--d)))}
+.again{display:grid;justify-items:center;gap:calc(6*var(--d));color:#080a08;border:2px dashed #080a08;border-radius:calc(30*var(--d));padding:calc(20*var(--d)) 14px calc(24*var(--d));margin:0 calc(20*var(--d))}
+.again span{display:block;font-weight:700;font-size:max(12px,calc(30*var(--d)));line-height:1.2;max-width:24em}
+.tapanim{width:calc(190*var(--d));min-width:110px;height:auto;margin-bottom:calc(4*var(--d))}
+.tapanim .phone{animation:tapphone 2.6s ease-in-out infinite}
+.tapanim .waves{opacity:0;animation:tapwaves 2.6s ease-in-out infinite}
+@keyframes tapphone{0%,12%{transform:translate(0,0) rotate(0)}38%,62%{transform:translate(-16px,0) rotate(-8deg)}88%,100%{transform:translate(0,0) rotate(0)}}
+.tapanim .phone{transform-box:fill-box;transform-origin:50% 50%}
+@keyframes tapwaves{0%,36%{opacity:0}44%,58%{opacity:1}66%,100%{opacity:0}}
+.again.nudge{animation:nudge .45s ease-in-out;border-color:#c52b29;color:#c52b29}
+@keyframes nudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .note{font-size:13px;color:#555;text-align:center;margin-top:14px}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 @keyframes fade{from{opacity:0}}
