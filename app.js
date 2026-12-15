@@ -81,7 +81,7 @@ function make3D(host,src){
   const sm=prof.map((p,i)=>{const a=prof[Math.max(0,i-1)],b=prof[Math.min(prof.length-1,i+1)];return {y:p.y,c:(a.c+p.c+b.c)/3,r:(a.r+p.r*2+b.r)/4}});
   const S=2/H,SEG=56;
   const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
-  const mat=new T.MeshLambertMaterial({map:tex,side:T.DoubleSide,alphaTest:.4});
+  const mat=new T.MeshPhongMaterial({map:tex,side:T.FrontSide,transparent:true,alphaTest:.02,shininess:38,specular:new T.Color(0x2a2a2a)});
   function half(t0,t1,back){
    const pos=[],uv=[],idx=[];
    sm.forEach(p=>{for(let j=0;j<=SEG;j++){const t=t0+(t1-t0)*j/SEG,s=Math.sin(t);
@@ -98,15 +98,13 @@ function make3D(host,src){
   // top cap in the colour of the rim
   const top=sm[2],row=cx.getImageData(Math.round(top.c-top.r*.5),top.y,Math.max(1,Math.round(top.r)),1).data;
   let r=0,g=0,b=0,n=0;for(let i=0;i<row.length;i+=4)if(row[i+3]>110){r+=row[i];g+=row[i+1];b+=row[i+2];n++}
-  if(n){const cap=new T.Mesh(new T.CircleGeometry(sm[0].r*S,SEG),new T.MeshLambertMaterial({color:new T.Color(`rgb(${r/n|0},${g/n|0},${b/n|0})`).convertSRGBToLinear()}));
-   cap.rotation.x=-Math.PI/2;cap.position.y=(H/2-sm[0].y)*S-0.002;drink.add(cap)}
+  /* no top cap: the camera sits level with the drink */
   const scene=new T.Scene();scene.add(drink);
-  scene.add(new T.AmbientLight(0xffffff,.78));
-  const key=new T.DirectionalLight(0xffffff,.55);key.position.set(-2.2,1.6,3);scene.add(key);
-  const rim=new T.DirectionalLight(0xffffff,.35);rim.position.set(3,.5,-2);scene.add(rim);
+  scene.add(new T.AmbientLight(0xffffff,.86));
+  const key=new T.DirectionalLight(0xffffff,.28);key.position.set(-1.6,.8,3);scene.add(key);
   const w=host.clientWidth,h=host.clientHeight;
   const cam=new T.PerspectiveCamera(26,w/h,.1,50);
-  const d=(1.1/.9)/Math.tan(13*Math.PI/180);cam.position.set(0,.42,d);cam.lookAt(0,-.02,0);
+  const d=(1.1/.9)/Math.tan(13*Math.PI/180);cam.position.set(0,.08,d);cam.lookAt(0,0,0);
   const ren=new T.WebGLRenderer({antialias:true,alpha:true});
   ren.outputEncoding=T.sRGBEncoding;ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(w,h,false);
   tex.anisotropy=ren.capabilities.getMaxAnisotropy();
@@ -114,14 +112,18 @@ function make3D(host,src){
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let spin=0,last=performance.now(),drag=null,vel=0;
   el.addEventListener('pointerdown',e=>{drag={x:e.clientX};vel=0;el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;spin+=dx*.012;vel=dx*.012});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;spin=Math.max(-1.1,Math.min(1.1,spin+dx*.01))});
   const up=()=>{drag=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   const ro=new ResizeObserver(()=>{const W2=host.clientWidth,H2=host.clientHeight;if(!W2)return;ren.setSize(W2,H2,false);cam.aspect=W2/H2;cam.updateProjectionMatrix()});ro.observe(host);
   (function tick(t){
    if(!el.isConnected){ro.disconnect();ren.dispose();tex.dispose();return}
    const dt=Math.min(.05,(t-last)/1000);last=t;
-   if(!drag){if(Math.abs(vel)>.0005){spin+=vel;vel*=.94}else if(!still)spin+=dt*(Math.PI*2/6)}
-   drink.rotation.y=spin;ren.render(scene,cam);requestAnimationFrame(tick);
+   if(!drag)spin*=Math.pow(.04,dt);
+   const sway=still?0:Math.sin(t/1000*Math.PI*2/5.5)*.5;
+   drink.rotation.y=sway+spin;
+   drink.position.y=still?0:Math.sin(t/1000*Math.PI*2/3.4)*.025;
+   host.style.setProperty('--lift',drink.position.y);
+   ren.render(scene,cam);requestAnimationFrame(tick);
   })(last);
  }
 }
